@@ -1,12 +1,13 @@
 import { useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { View, Text, FlatList, Pressable, StyleSheet } from "react-native";
+import MenuCard from "../components/MenuCard";
 
 const MENU = [
-  { id: "1", name: "Samosa", price: 40 },
+  { id: "1", name: "Samosa", price: 40, details: "Two pieces with mint chutney" },
   { id: "2", name: "Doodh Patti Chai", price: 60 },
-  { id: "3", name: "Masala Fries", price: 120 },
+  { id: "3", name: "Masala Fries", price: 120, details: "Crispy, with ketchup" },
   { id: "4", name: "Club Sandwich", price: 180 },
-  { id: "5", name: "Chicken Burger", price: 250 },
+  { id: "5", name: "Chicken Burger", price: 250, details: "Grilled patty, cheese, fries" },
 ];
 
 export default function Index() {
@@ -25,9 +26,7 @@ export default function Index() {
         keyExtractor={(item) => item.id}
         ListEmptyComponent={<Text style={styles.empty}>No items found</Text>}
         renderItem={({ item }) => (
-          <Text style={styles.row}>
-            {item.name} - Rs. {item.price}
-          </Text>
+          <MenuCard name={item.name} price={item.price} details={item.details} />
         )}
       />
 
@@ -48,7 +47,6 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "700", color: "#3B2314" },
   count: { fontSize: 16, color: "#7A5C45", marginVertical: 10 },
   empty: { fontSize: 18, textAlign: "center", marginTop: 40, color: "#7A5C45" },
-  row: { fontSize: 18, paddingVertical: 8, color: "#3B2314" },
   actions: { flexDirection: "row", gap: 10, marginTop: 10 },
   btn: { flex: 1, backgroundColor: "#3B2314", padding: 12, borderRadius: 8 },
   btnText: { color: "#FBF6EE", textAlign: "center", fontWeight: "600" },
