@@ -12,7 +12,22 @@ const MENU = [
 
 export default function Index() {
   const [menu, setMenu] = useState(MENU);
+  const [count, setCount] = useState(0);
+  const [total, setTotal] = useState(0);
 
+  // A tapped card adds that item to the order
+  const handleAdd = (price) => {
+    setCount(count + 1);
+    setTotal(total + price);
+  };
+
+  // Clear Order puts both back to zero
+  const handleClear = () => {
+    setCount(0);
+    setTotal(0);
+  };
+
+  // Used only to check the empty-list message
   const handleEmpty = () => setMenu([]);
   const handleRestore = () => setMenu(MENU);
 
@@ -26,9 +41,23 @@ export default function Index() {
         keyExtractor={(item) => item.id}
         ListEmptyComponent={<Text style={styles.empty}>No items found</Text>}
         renderItem={({ item }) => (
-          <MenuCard name={item.name} price={item.price} details={item.details} />
+          <MenuCard
+            name={item.name}
+            price={item.price}
+            details={item.details}
+            onPress={() => handleAdd(item.price)}
+          />
         )}
       />
+
+      <View style={styles.summary}>
+        <Text style={styles.summaryText}>Items: {count}</Text>
+        <Text style={styles.summaryText}>Total: Rs. {total}</Text>
+      </View>
+
+      <Pressable style={[styles.btn, styles.clearBtn]} onPress={handleClear}>
+        <Text style={styles.btnText}>Clear Order</Text>
+      </Pressable>
 
       <View style={styles.actions}>
         <Pressable style={styles.btn} onPress={handleEmpty}>
@@ -47,7 +76,16 @@ const styles = StyleSheet.create({
   title: { fontSize: 28, fontWeight: "700", color: "#3B2314" },
   count: { fontSize: 16, color: "#7A5C45", marginVertical: 10 },
   empty: { fontSize: 18, textAlign: "center", marginTop: 40, color: "#7A5C45" },
+  summary: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: "#D9C4A8",
+  },
+  summaryText: { fontSize: 18, fontWeight: "700", color: "#3B2314" },
   actions: { flexDirection: "row", gap: 10, marginTop: 10 },
   btn: { flex: 1, backgroundColor: "#3B2314", padding: 12, borderRadius: 8 },
+  clearBtn: { backgroundColor: "#B5541C", flex: 0 },
   btnText: { color: "#FBF6EE", textAlign: "center", fontWeight: "600" },
 });
