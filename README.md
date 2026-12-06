@@ -1,56 +1,62 @@
-# Welcome to your Expo app 👋
+# Campus Brew Cafe
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+CSI-513 Mobile Application Development - Assignment 1
 
-## Get started
+Name: Muhammad Awais  |  Roll no: 241947
 
-1. Install dependencies
+An Expo Router app that shows the cafe menu in a FlatList, displays each item in a
+`MenuCard` component, and keeps a running order count and total.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Run
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Files
 
-### Other setup steps
+| File | Purpose |
+|---|---|
+| `src/app/_layout.tsx` | Expo Router root layout |
+| `src/app/index.js` | Menu screen: FlatList, item count, order total, `handleClear` |
+| `src/components/MenuCard.js` | Card with name, price and details |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+---
 
-## Learn more
+## Part B: Where should the cafe keep its data?
 
-To learn more about developing your project with Expo, look at the following resources:
+### Q4. Know your databases
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+| | AsyncStorage | SQLite | Supabase | Firebase Firestore |
+|---|---|---|---|---|
+| **Storage structure** | Key-value, object-based | Tabular SQL | Tabular SQL (Postgres) | Object-based NoSQL documents |
+| **Best data type** | Flexible, small values | Structured, relational | Structured, relational | Flexible, nested documents |
+| **Offline support** | Works fully offline | Works fully offline | Needs internet connection | Offline cache on mobile |
+| **Ideal use case** | Settings, tokens, small preferences | Large structured local data | Shared data, auth, backend | Real-time synced app data |
+| **Scalability** | Small data only | Large, single device | Scales well, server-side | Scales automatically, cloud |
 
-## Join the community
+Documentation links:
 
-Join our community of developers creating universal apps.
+- AsyncStorage: https://react-native-async-storage.github.io/async-storage/
+- SQLite (expo-sqlite): https://docs.expo.dev/versions/latest/sdk/sqlite/
+- Supabase: https://supabase.com/docs
+- Firebase Firestore: https://firebase.google.com/docs/firestore
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### Q5. Decide for the cafe
+
+| Data | Database | Reason (from the table) |
+|---|---|---|
+| a) Menu and prices (owner changes daily) | Firebase Firestore | Cloud database with real-time sync, so a change by the owner reaches every student's phone without an app update. |
+| b) Student's favourite items | AsyncStorage | Favourites are a small key-value list that stays on the phone and works fully offline. |
+| c) Cart before the order is placed | AsyncStorage | The cart is temporary, small and flexible, so a simple local key-value store is enough and it survives an app restart. |
+| d) Confirmed orders (staff must see) | Supabase | Orders are structured tabular data that must be shared with staff, and Supabase is a scalable SQL database in the cloud. |
+| e) Student's login session | AsyncStorage | A session token is a small value that must stay on the phone and be readable offline. |
+
+### Internet down for an hour
+
+**Still work:** (b) favourites, (c) cart and (e) login session, because AsyncStorage keeps them on the phone.
+
+**Stop:** (a) menu and prices, because Firestore cannot be reached to load them, and (d) confirmed orders, because Supabase cannot receive them.
+
+**Change to make fewer things stop:** keep a local copy of the menu in SQLite on the phone and refresh it from Firestore whenever the internet is available. From the table, SQLite works fully offline, so the menu (a) keeps working during the outage. Only (d) confirmed orders now stops, which is acceptable because staff cannot see an order without the internet anyway. The trade-off is that the saved menu may be out of date until the phone reconnects.
