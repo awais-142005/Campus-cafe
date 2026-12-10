@@ -1,13 +1,9 @@
 # Campus Brew Cafe
 
 CSI-513 Mobile Application Development - Assignment 1
-
-Name: Muhammad Awais  |  Roll no: 241947
-
 An Expo Router app that shows the cafe menu in a FlatList, displays each item in a
 `MenuCard` component, and keeps a running order count and total.
 
-## Run
 
 ```bash
 npm install
